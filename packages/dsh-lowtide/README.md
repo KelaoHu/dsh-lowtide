@@ -75,7 +75,7 @@ dsh plugin --profile web add dsh-lowtide.tgz
 dsh web
 ```
 
-- 宿主区间：`>=0.1.0-rc.7 <0.2.3-0`。网页端需要 `@deepseek-ai/dsh` ≥ 0.1.5-rc.1；0.3.0 已在独立数据目录的 DeepSeek Harness 0.2.2-rc.1 web 分身中完成启动、输入和会话选择器验证。早期桌面/CLI 宿主验证记录见 `CHANGELOG.md`。
+- 宿主区间：`>=0.2.2-rc.3 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0`（`engines.dsh` 与五个宿主 peer 同值）。0.3.0-rc.1 在桌面端运行时实测通过，0.2.2-rc.3 在独立数据目录的 web 分身中完成启动、输入和会话选择器验证；早期桌面/CLI 宿主验证记录见 `CHANGELOG.md`。
 - 两个 profile 的状态文件相互独立（`DSH_PROFILE` 隔离），桌面端与网页端可并行运行。
 - 状态文件：`$DSH_HOME/lowtide.json`（web 端为 `$DSH_HOME/profiles/web/lowtide.json`）。
 

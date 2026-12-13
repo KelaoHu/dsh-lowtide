@@ -2,6 +2,79 @@
 
 All notable changes to dsh-lowtide are documented in this file.
 
+## [0.3.2] - 2026-12-13
+
+### Added
+
+- **DSH 0.3.x support next to the 0.2.2 line.** The five host peer ranges stay
+  as they were, but the bundle now also declares
+  `engines.dsh: ">=0.2.2-rc.3 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0"` and widens the
+  peer ranges to the same string. Both gates carry it deliberately: the loader
+  reads `engines.dsh`, while the plugin market's compatibility filter reads peer
+  dependencies. 0.3.1 declared `>=0.1.0-rc.7 <0.2.3-0`, which excludes
+  0.3.0-rc.1, so the loader skipped the whole bundle there.
+
+### Fixed
+
+- **Permission-preset validation on hosts without `names`.**
+  `ctx.permissionPresets.names` was removed in 0.3.x. The continuation guard now
+  reads configured names from `catalog().options` (dropping the derived
+  `custom` / `auto` ids) when the accessor is absent and from `names` when it is
+  present, so a borrowed conversation's preset is still validated before it can
+  be restored.
+- **Model selection, agent presets, cancellation and workspace attach across
+  generations.** `installModelSelection` lost its second argument in 0.3.x — the
+  route now comes from `agentOptions`, which every call site already passed, and
+  the ref is still handed over so 0.2.x keeps routing there. Agent-preset
+  mounting no longer depends on the removed `@deepseek-ai/dsh-agent-presets`
+  package and no longer discards a finished task when composition cannot be
+  replayed. `Agent.cancel` is called with the structured cause 0.3.x expects and
+  re-tried with the legacy bare reason. `Workspace.attachSession` is probed and
+  skipped when the host no longer offers it; the session then groups by its
+  recorded working directory. All five probes live in one `src/compat.ts` and are
+  structural, not version-string checks.
+
+### Changed
+
+- Build and typecheck against `@deepseek-ai/dsh-*@0.3.0-rc.1` (the packages pin
+  exact peers of one another) and `@deepseek-ai/cordis@~4.2.0`; the client half
+  now compiles against React 19 types while remaining runtime-agnostic (it
+  already ran on the React 19 shells).
+- `@deepseek-ai/dsh-client-store` was removed from DSH in 0.3.0. It stays a
+  build-time dependency on its last published `0.1.x` line and is inlined by the
+  client bundle, so the shipped artifact has no runtime dependency on a package
+  the host no longer ships.
+- `ctx.webServer.register` states `auth: 'required'` explicitly instead of
+  relying on the default.
+
+### Verified
+
+- CI matrix (ubuntu-latest / windows-latest × Node 22 / 24): build, typecheck and
+  the full test suite pass.
+- Local Windows: plugin **251** cases (including **14** new cross-generation
+  compatibility cases) and core **60** pass; build and strict typecheck are
+  clean.
+- A first-pass spike loaded the unmodified 0.3.1 artifact on an isolated DSH
+  **0.3.0-rc.1** web profile with only the version gate widened: the host half
+  served `/ds-lowtide/health` and `/ds-lowtide/state`, and the client half
+  rendered the full settings page under React 19 — which is what turned this
+  release from a rewrite into five compatibility probes.
+- The shipped 0.3.2 artifact was then installed into an isolated 0.3.0-rc.1
+  profile and an isolated 0.2.2-rc.3 profile; both load without a
+  `skipping profile bundle` line.
+
+### Notes
+
+- No configuration or state migration: `lowtide.json` is unchanged, and the
+  permission-preset table in `cordis.patch.yml` still restates the current
+  `dsh-base` rows verbatim (0.3.0-rc.1's base presets are byte-identical to the
+  three already copied there).
+- `$DSH_HOME/storages` reads used by the session picker were re-checked against
+  real 0.3.0-rc.1 data: `workspace.json` still carries
+  `tables.workspaces.<id>.{path,title,sessionIds}` plus
+  `global.archivedSessionIds`, and the projection cache still uses the
+  `session_projcache/sessions/<id>.json` per-record layout.
+
 ## [0.3.1] - 2026-11-17
 
 ### Fixed

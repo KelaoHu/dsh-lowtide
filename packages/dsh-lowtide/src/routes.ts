@@ -564,7 +564,10 @@ export function registerRoutes(ctx: Context, routes: Routes): void {
   // or a torn-down activation (HMR / reload / failed re-apply) leaves an orphan
   // and every later activation dies on "duplicate prefix route".
   ctx.effect(() => {
-    const dispose = ctx.webServer.register({ kind: 'prefix', path: '/ds-lowtide', handler })
+    // `auth: 'required'` is the default in both supported generations; stating
+    // it keeps the /ds-lowtide API behind the browser Peer even if a future
+    // default flips, and is what the client's authenticated fetch expects.
+    const dispose = ctx.webServer.register({ kind: 'prefix', path: '/ds-lowtide', handler, auth: 'required' })
     return typeof dispose === 'function' ? dispose : () => {}
   })
 }

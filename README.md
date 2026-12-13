@@ -142,7 +142,7 @@ Prerequisites: Node `^22.19 || >=24`, pnpm `11.7`. Everything is on the public n
 
 First install dsh (pick one): Desktop from DeepSeek's official channels, or `npm install -g @deepseek-ai/dsh` for the CLI. Then configure a working model in dsh's settings (e.g. an official DeepSeek API key) — lowtide never touches your credentials.
 
-> **Compatibility (dsh-lowtide ≥ 0.3.0):** dsh CLI **≥ 0.1.5-rc.1**, **DSH Desktop 2.0.3**, or the runtime bundled with **DeepSeek Harness 0.2.2-rc.1**. The browser half limits itself to the module words every shell generation seeds statically, so one artifact boots on both. **0.3.0 declares `>=0.1.0-rc.7 <0.2.3-0`:** the 0.2.2-rc.1 runtime was verified in an isolated web profile with its own home and synthetic data. Earlier compatibility notes remain in `CHANGELOG.md`; untested future hosts stay outside the explicit bound.
+> **Compatibility (dsh-lowtide ≥ 0.3.2):** DSH **0.2.2-rc.3 and later 0.2.2 builds**, or **0.3.x** — 0.3.0-rc.1 verified on the Desktop runtime and 0.2.2-rc.3 verified in an isolated web profile, each with its own home. One artifact boots on both: the host half probes the few services that changed shape between those lines, and the browser half sticks to the module words every shell generation seeds statically. The declared range is `>=0.2.2-rc.3 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0`, carried by **both** `engines.dsh` and the five host peers, because the loader reads the former while the market's compatibility filter reads the latter. Earlier compatibility notes remain in `CHANGELOG.md`; untested future hosts stay outside the explicit bound.
 
 Then clone, build, install:
 

@@ -13,6 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        # `24` resolves to the newest 24.x release; DSH 0.3.x itself requires
+        # 24.22.3+, and the 0.2.2 line runs on Node 22, so both are kept.
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4

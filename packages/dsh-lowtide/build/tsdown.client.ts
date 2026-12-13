@@ -62,6 +62,11 @@ const CSS_VIRTUAL_SUFFIX = '.mjs'
  * instance identity is shared with the host. Inlining it immunizes the
  * bundle against the seed-table drift between shell generations (desktop
  * 2.0.3 does not seed it; CLI 0.1.5 does).
+ *
+ * DSH 0.3.0 dropped @deepseek-ai/dsh-client-store from the installation
+ * entirely. The devDependency therefore stays on the last published 0.1.x
+ * line and the module is inlined here — the shipped bundle has no runtime
+ * dependency on a package the host no longer ships.
  */
 export const INLINE_SAFE = /^@deepseek-ai\/dsh-(host-apiproxy|session|llm|tools|brand|client-store)(\/|$)/
 

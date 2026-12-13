@@ -1,6 +1,6 @@
 {
   "name": "dsh-lowtide",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "license": "MIT",
   "author": "dsh-lowtide contributors",
@@ -11,7 +11,7 @@
   "description": "dsh-lowtide: human-adjudicated off-peak batch task pipeline for DeepSeek Harness (peak/valley pricing aware)",
   "type": "module",
   "engines": {
-    "node": "^22.19.0 || >=24.0.0"
+    "node": ">=22.19.0"
   },
   "packageManager": "pnpm@11.7.0",
   "scripts": {

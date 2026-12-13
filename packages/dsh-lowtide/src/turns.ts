@@ -5,7 +5,6 @@
  * turns without importing runner.ts (which imports it back — cycle).
  */
 import { realpathSync } from 'node:fs'
-import { installModelSelection, type ModelSelectionRef } from '@deepseek-ai/dsh-agent'
 import { createUserMessage, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
 import { SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
@@ -14,7 +13,6 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-agent-default-model'
 import type {} from '@deepseek-ai/dsh-permission-presets'
-import type {} from '@deepseek-ai/dsh-agent-presets'
 import {
   DEEPSEEK_REASONING_EFFORTS,
   type ReasoningEffort,
@@ -22,6 +20,14 @@ import {
   type UsageLike,
 } from 'lowtide-core'
 import { inferProvider } from './models.ts'
+import {
+  attachWorkspaceSession,
+  cancelAgent,
+  installModelSelectionCompat,
+  mountAgentPreset,
+  presetNames,
+  type WorkspaceLike,
+} from './compat.ts'
 
 export interface TurnOutcome {
   kind: string
@@ -187,7 +193,7 @@ export function captureRestorablePreset(ctx: Context, session: unknown): PresetC
   if (previous === 'custom') return { reason: '原会话的权限档是自定义档，跑完无法还原' }
   if (previous === undefined || previous === '') return { reason: '无法确定原会话的权限档，跑完无法还原' }
   try {
-    const names = ctx.permissionPresets.names
+    const names = presetNames(ctx)
     if (names.length > 0 && !names.includes(previous)) {
       return { reason: `原会话的权限档「${previous}」不在预设表里，跑完无法还原` }
     }
@@ -329,7 +335,12 @@ export function waitTurnEnd(ctx: Context, sessionId: ReturnType<typeof SessionId
       if (session.id !== sessionId) return
       if (event.seq < firstSeq) return
       if (event.type === 'assistant/message') {
-        const data = event.data as { message?: { content?: Array<{ type: string; text?: string }> }; usage?: unknown }
+        // Content blocks are readonly in the 0.3.x event types; the shape is
+        // otherwise identical, so narrow through `unknown`.
+        const data = event.data as unknown as {
+          message?: { content?: ReadonlyArray<{ type: string; text?: string }> }
+          usage?: unknown
+        }
         if (data.usage !== undefined) usage = usageOf(data.usage)
         for (const part of data.message?.content ?? []) {
           if (part.type === 'text' && part.text !== undefined) text += part.text
@@ -405,9 +416,8 @@ export async function executeTurns(
   }
   const selection = resolveBatchModel(liveSelection, effectiveReasoning, task.model, providerOverride)
   const setup = async (agentCtx: Context): Promise<void> => {
-    const selected: ModelSelectionRef = { current: selection, assembled: undefined }
-    installModelSelection(agentCtx, selected)
-    await ctx.agentPresets.mount(agentCtx)
+    installModelSelectionCompat(agentCtx, selection)
+    await mountAgentPreset(ctx, agentCtx)
   }
 
   // Resolve the workspace BEFORE creating the agent so the session header's
@@ -416,14 +426,14 @@ export async function executeTurns(
   // identical. Using the raw task.workspace risks symlink/casing mismatches
   // that silently fail the attach and leave the session "ungrouped".
   let workspacePath = task.workspace
-  let workspaceEntity: { attachSession(sid: string): Promise<void> } | undefined
+  let workspaceEntity: WorkspaceLike | undefined
   if (task.workspace !== '') {
     const registry = (ctx as any).workspaceRegistry ?? ctx.get('workspaceRegistry')
     if (registry != null) {
       try {
         const ws = await registry.create(task.workspace)
         workspacePath = ws.path ?? task.workspace
-        workspaceEntity = ws
+        workspaceEntity = ws as WorkspaceLike
         console.log(`[lowtide] workspace resolved for "${task.workspace}" → "${workspacePath}"`)
       } catch (error) {
         console.error(`[lowtide] workspace resolve failed for "${task.workspace}":`, error)
@@ -617,11 +627,9 @@ export async function executeTurns(
   // conversation (live, or cold-resumed in place) already sits wherever the
   // user put it — attaching it would move the user's own session.
   if (!borrowedSession && workspaceEntity !== undefined) {
-    try {
-      await workspaceEntity.attachSession(agent.session.id)
+    const attached = await attachWorkspaceSession(workspaceEntity, agent.session.id)
+    if (attached) {
       console.log(`[lowtide] ✓ session ${agent.session.id} attached to workspace "${workspacePath}"`)
-    } catch (error) {
-      console.error(`[lowtide] ✗ attach failed for session ${agent.session.id}:`, error)
     }
   }
   // Set a UNIQUE title right away: repeated runs of one task would otherwise
@@ -668,7 +676,7 @@ export async function executeTurns(
       }
       if (outcome === null) {
         watcher.off() // detach before abandoning (B4)
-        agent.cancel('lt-timeout' as never)
+        cancelAgent(agent, 'lt-timeout')
         return { turns, elapsedMs: Date.now() - started, status: 'timeout', error: `timeout after ${timeoutMs / 60_000}min`, ...(resumeNote !== undefined ? { resumeNote } : {}), ...(resumed ? { resumed: true } : {}), ...(forked ? { forked: true } : {}) }
       }
       turns.push({ text: outcome.text, usage: outcome.usage, kind: outcome.kind })
@@ -708,11 +716,7 @@ export async function executeTurns(
     // wherever the user put it, and attaching would move it into the task's
     // workspace.
     if (workspaceEntity !== undefined && !borrowedSession) {
-      try {
-        await workspaceEntity.attachSession(agent.session.id)
-      } catch (error) {
-        console.error(`[lowtide] re-attach failed for session ${agent.session.id}:`, error)
-      }
+      await attachWorkspaceSession(workspaceEntity, agent.session.id)
     }
     // DELIBERATELY NOT disposing the agent: the harness host emits
     // `host/session-removed` on `session/disposed`, which makes the GUI
