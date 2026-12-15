@@ -136,13 +136,13 @@ State sync uses SSE with a 4-second polling fallback — the queue moves, the UI
 
 ## Installation
 
-**One-line install (prebuilt):** `dsh plugin --profile web add https://github.com/KelaoHu/dsh-lowtide/releases/latest/download/dsh-lowtide.tgz` — or build from source below.
+**One-line install (prebuilt):** `dsh plugin --profile web add https://github.com/KelaoHu/dsh-lowtide/releases/latest/download/dsh-lowtide.tgz` — or from npm since 0.3.3: `dsh plugin --profile <your-profile> add dsh-lowtide` — or build from source below.
 
 Prerequisites: Node `^22.19 || >=24`, pnpm `11.7`. Everything is on the public npm registry — no private registry needed.
 
 First install dsh (pick one): Desktop from DeepSeek's official channels, or `npm install -g @deepseek-ai/dsh` for the CLI. Then configure a working model in dsh's settings (e.g. an official DeepSeek API key) — lowtide never touches your credentials.
 
-> **Compatibility (dsh-lowtide ≥ 0.3.2):** DSH **0.2.2-rc.3 and later 0.2.2 builds**, or **0.3.x** — 0.3.0-rc.1 verified on the Desktop runtime and 0.2.2-rc.3 verified in an isolated web profile, each with its own home. One artifact boots on both: the host half probes the few services that changed shape between those lines, and the browser half sticks to the module words every shell generation seeds statically. The declared range is `>=0.2.2-rc.3 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0`, carried by **both** `engines.dsh` and the five host peers, because the loader reads the former while the market's compatibility filter reads the latter. Earlier compatibility notes remain in `CHANGELOG.md`; untested future hosts stay outside the explicit bound.
+> **Compatibility (dsh-lowtide ≥ 0.3.3):** DSH **0.2.2-rc.3 and later 0.2.2 builds**, or **0.3.x** — 0.3.0-rc.1 and 0.3.0-rc.2 verified on the Desktop runtime and 0.2.2-rc.3 verified in an isolated web profile, each with its own home. One artifact boots on both: the host half probes the few services that changed shape between those lines, and the browser half sticks to the module words every shell generation seeds statically. The declared range is `>=0.2.2-rc.3 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0`, carried by **both** `engines.dsh` and the five host peers, because the loader reads the former while the market's compatibility filter reads the latter. Earlier compatibility notes remain in `CHANGELOG.md`; untested future hosts stay outside the explicit bound.
 
 Then clone, build, install:
 

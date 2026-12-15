@@ -2,6 +2,43 @@
 
 All notable changes to dsh-lowtide are documented in this file.
 
+## [0.3.3] - 2026-12-15
+
+### Fixed
+
+- **The first DSH 0.3.x-compatible release on npm.** 0.3.2 carried the widened
+  `engines.dsh` and peer ranges, but it was only ever published as a GitHub
+  Release: npm's `dist-tags.latest` stayed at 0.3.1, whose
+  `>=0.1.0-rc.7 <0.2.3-0` peers DSH 0.3.x rejects. DSH's own plugin manager
+  resolves updates and installs through the registry (`pnpm view`), so "update"
+  and "uninstall, then reinstall" could only ever fetch the rejected 0.3.1, and
+  the installed copy stayed flagged `incompatible-version`. 0.3.3 is published
+  to npm with the same artifact as its GitHub Release, so the plugin manager,
+  the plugin market and the `plugin_manager` tool all see a compatible latest
+  version.
+
+### Changed
+
+- **Rebuilt against DSH 0.3.0-rc.2.** Every `@deepseek-ai/dsh-*` development
+  dependency — including `@deepseek-ai/dsh-client-store`, which the release line
+  publishes again at 0.3.0-rc.2 — and the `dev` script move from 0.3.0-rc.1 to
+  0.3.0-rc.2; lockfile, build, typecheck and test suite were re-run against the
+  rc.2 packages. The rc.1 → rc.2 upgrade guides cover Computer Use only, and the
+  host surfaces this plugin uses (agents, permission presets, sessions,
+  host-webserver, slots, locale) are unchanged between the two. The runtime
+  range `>=0.2.2-rc.3 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0` already admits rc.2 and
+  stays as it is.
+
+### Notes
+
+- No functional change since 0.3.2 and no configuration or state migration:
+  `lowtide.json` is unchanged, and the permission-preset table in
+  `cordis.patch.yml` still restates the current `dsh-base` rows verbatim.
+- Users on DSH 0.3.x should move to 0.3.3; the 0.2.2 line can stay on 0.3.2 or
+  upgrade to 0.3.3, which still supports it.
+- Verified on DSH 0.3.0-rc.2 in an isolated profile and re-checked against
+  0.2.2-rc.3; see the release notes for the exact runs.
+
 ## [0.3.2] - 2026-12-13
 
 ### Added

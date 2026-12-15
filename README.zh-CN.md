@@ -134,13 +134,13 @@ lowtide 是 [DeepSeek Harness (dsh)](https://github.com/deepseek-ai/dsh) 的一�
 
 ## 安装
 
-**一键安装（预构建包）：** `dsh plugin --profile web add https://github.com/KelaoHu/dsh-lowtide/releases/latest/download/dsh-lowtide.tgz`——或按下文从源码构建。
+**一键安装（预构建包）：** `dsh plugin --profile web add https://github.com/KelaoHu/dsh-lowtide/releases/latest/download/dsh-lowtide.tgz`——或 0.3.3 起从 npm 安装：`dsh plugin --profile <你的 profile> add dsh-lowtide`——或按下文从源码构建。
 
 前置：Node `^22.19 || >=24`，pnpm `11.7`。所有依赖都在公共 npm registry，不需要私有源。
 
 先装 dsh（二选一）：桌面版去 DeepSeek 官方渠道装 dsh Desktop；命令行版 `npm install -g @deepseek-ai/dsh`。然后在 dsh 的模型设置里配好一个能用的模型（比如 DeepSeek 官方 API Key）——lowtide 自己不碰你的凭据。
 
-> **兼容性（dsh-lowtide ≥ 0.3.2）：** 支持 **0.2.2-rc.3 及其后的 0.2.2 版本**，以及 **0.3.x** —— 0.3.0-rc.1 已在桌面端运行时实测，0.2.2-rc.3 已在拥有独立数据目录的隔离 web 分身中实测。同一份产物两端都能启动：宿主半包用结构探测绕开这两代之间变形的少数服务，浏览器半包只依赖各代外壳都静态播种的模块词。声明区间为 `>=0.2.2-rc.3 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0`，**同时写进** `engines.dsh` 与五个宿主 peer —— 加载器读前者，市场的兼容过滤读后者。更早版本的兼容记录见 `CHANGELOG.md`；未实测的未来宿主仍留在显式上界之外。
+> **兼容性（dsh-lowtide ≥ 0.3.3）：** 支持 **0.2.2-rc.3 及其后的 0.2.2 版本**，以及 **0.3.x** —— 0.3.0-rc.1 与 0.3.0-rc.2 均已在桌面端运行时实测，0.2.2-rc.3 已在拥有独立数据目录的隔离 web 分身中实测。同一份产物两端都能启动：宿主半包用结构探测绕开这两代之间变形的少数服务，浏览器半包只依赖各代外壳都静态播种的模块词。声明区间为 `>=0.2.2-rc.3 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0`，**同时写进** `engines.dsh` 与五个宿主 peer —— 加载器读前者，市场的兼容过滤读后者。更早版本的兼容记录见 `CHANGELOG.md`；未实测的未来宿主仍留在显式上界之外。
 
 然后拉源码、构建、装进去：
 
